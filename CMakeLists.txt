@@ -1,20 +1,21 @@
-﻿cmake_minimum_required (VERSION 3.14)
-
-
-option(BUILD_SHARED_LIBS "Enable compilation of shared libraries" OFF)
-option(ENABLE_TESTING "Enable Test Builds" ON)
-
-if(ENABLE_TESTING)
-  list(APPEND VCPKG_MANIFEST_FEATURES "tests")
-endif()
+﻿cmake_minimum_required (VERSION 3.31)
 
 project ("preferance" CXX)
 
-if(ENABLE_TESTING)
-  include(CTest)
-endif()
+option(ENABLE_TESTING "Enable Test Builds" ON)
 
-add_library(cxx_project_options INTERFACE)
-target_compile_features(cxx_project_options INTERFACE cxx_std_20)
+
+if(ENABLE_TESTING)
+  enable_testing()
+
+  include(FetchContent)
+
+  FetchContent_Declare(
+      grtest
+      GIT_REPOSITORY https://github.com/v0lat1le/grtest
+      GIT_TAG        main
+  )
+  FetchContent_MakeAvailable(grtest)
+endif()
 
 add_subdirectory(libpreferance)

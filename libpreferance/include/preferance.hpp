@@ -127,13 +127,13 @@ RoundScore roundScore(const ScoreUpdate& update, int nPlayers) {
 	};
 }
 
-using Card = std::size_t;
+using Card = std::uint32_t;
 
 using Round = std::array<Card, 3>;
 
 using CardSet = std::bitset<32>;
 
-CardSet operator "" _spades(const char* s, size_t l) {
+CardSet operator ""_spades(const char* s, std::size_t l) {
 	CardSet result{};
 	for (std::size_t i = 0; i < l; ++i) {
 		switch (s[i]) {
@@ -158,14 +158,14 @@ CardSet operator "" _spades(const char* s, size_t l) {
 	}
 	return result;
 }
-CardSet operator "" _clubs(const char* s, size_t l) {
-	return operator "" _spades(s, l) << 8;
+CardSet operator ""_clubs(const char* s, std::size_t l) {
+	return operator ""_spades(s, l) << 8;
 }
-CardSet operator "" _diamonds(const char* s, size_t l) {
-	return operator "" _spades(s, l) << 16;
+CardSet operator ""_diamonds(const char* s, std::size_t l) {
+	return operator ""_spades(s, l) << 16;
 }
-CardSet operator "" _hearts(const char* s, size_t l) {
-	return operator "" _spades(s, l) << 24;
+CardSet operator ""_hearts(const char* s, std::size_t l) {
+	return operator ""_spades(s, l) << 24;
 }
 
 CardSet cardSuit(const Card& card) {
@@ -213,13 +213,16 @@ std::array<Round, 10> findPlay(std::array<CardSet, 3> hands, const RoundResult& 
 }
 
 int cmpCards(const Card a, const Card b, const CardSet& trumps) {
+	if (a == b) {
+		return 0;
+	}
 	if ((a & 24) == (b & 24)) {
-		return a - b;
+		return a > b ? 1 : -1;
 	}
 	if (cardSuit(b) == trumps) {
 		return -1;
 	}
-	return 1;
+	return 1;  // TODO: error, can't compare differnt suits
 }
 
 int findWinner(const std::array<Card, 3>& play, const CardSet& trumps, int firstPlayer) {

@@ -1,0 +1,26 @@
+name: CI
+on: [push, workflow_dispatch]
+
+jobs:
+  job:
+    name: ${{ github.workflow }}-${{ matrix.os }}-${{ matrix.compiler }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            compiler: msvc-19
+            workflow: debug_msvc
+          - os: ubuntu-26.04
+            compiler: gcc-15
+            workflow: debug_gcc
+          - os: macos-26
+            compiler: clang-21
+            workflow: debug_gcc
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Run CMake
+        run: cmake --workflow --preset ${{ matrix.workflow }} --fresh
